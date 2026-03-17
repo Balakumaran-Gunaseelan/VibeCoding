@@ -1,0 +1,266 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f0f1a;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #e0e0e0;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+h1 {
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: #ffffff;
+  text-shadow: 0 0 30px rgba(99, 179, 237, 0.6);
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #a0aec0;
+}
+
+/* Mode toggle */
+.mode-toggle {
+  display: flex;
+  background: #1e1e30;
+  border: 1px solid #2d3748;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  padding: 7px 22px;
+  background: transparent;
+  color: #718096;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mode-btn:hover:not(.active) {
+  background: #262640;
+  color: #a0aec0;
+}
+
+.mode-btn.active {
+  background: #2b6cb0;
+  color: #fff;
+}
+
+/* Difficulty row */
+.difficulty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.difficulty-row.hidden {
+  display: none;
+}
+
+.controls select {
+  background: #1e1e30;
+  color: #e0e0e0;
+  border: 1px solid #2d3748;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.controls select:focus {
+  border-color: #63b3ed;
+}
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  gap: 24px;
+}
+
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #1e1e30;
+  border: 1px solid #2d3748;
+  border-radius: 10px;
+  padding: 12px 24px;
+  min-width: 80px;
+}
+
+.score-label {
+  font-size: 0.75rem;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.score-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.score-streak {
+  font-size: 0.8rem;
+  color: #f6ad55;
+  min-height: 1.2em;
+  letter-spacing: 0.02em;
+}
+
+/* Status */
+.status {
+  font-size: 1rem;
+  color: #a0aec0;
+  height: 1.4em;
+  transition: color 0.2s;
+}
+
+.status.win  { color: #68d391; }
+.status.lose { color: #fc8181; }
+.status.draw { color: #f6e05e; }
+
+/* Board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(80px, 28vw, 110px));
+  grid-template-rows: repeat(3, clamp(80px, 28vw, 110px));
+  gap: 8px;
+  position: relative;
+}
+
+/* Win line SVG */
+#win-line {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cell {
+  background: #1e1e30;
+  border: 2px solid #2d3748;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  user-select: none;
+  position: relative;
+}
+
+.cell:hover:not(.taken) {
+  background: #262640;
+  border-color: #4a5568;
+  transform: scale(1.03);
+}
+
+/* Hover preview — faint symbol matching current turn */
+.cell:hover:not(.taken)::after {
+  position: absolute;
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  font-weight: 800;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.board[data-turn="X"] .cell:hover:not(.taken)::after {
+  content: "X";
+  color: rgba(99, 179, 237, 0.3);
+}
+
+.board[data-turn="O"] .cell:hover:not(.taken)::after {
+  content: "O";
+  color: rgba(246, 135, 179, 0.3);
+}
+
+.cell.x {
+  color: #63b3ed;
+}
+
+.cell.o {
+  color: #f687b3;
+}
+
+.cell.winner {
+  background: #2d3748;
+  border-color: #68d391;
+  animation: pulse 0.4s ease;
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* Pop animation when a mark is placed */
+.cell.placed {
+  animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.4); opacity: 0.4; }
+  70%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Reset button */
+.btn-reset {
+  margin-top: 4px;
+  padding: 10px 32px;
+  background: #2b6cb0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-reset:hover {
+  background: #3182ce;
+  transform: translateY(-1px);
+}
+
+.btn-reset:active {
+  transform: translateY(0);
+}
